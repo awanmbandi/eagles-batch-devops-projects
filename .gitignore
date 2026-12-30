@@ -1,0 +1,20 @@
+# Maven build output
+target/
+*/target/
+
+# IDE and editor files
+.idea/
+.vscode/
+*.iml
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Java and JVM artifacts
+*.class
+*.jar
+*.war
+*.log
+hs_err_pid*
+replay_pid*
