@@ -1,0 +1,61 @@
+name: Java Maven CI
+
+on:
+  push:
+    branches:
+      - main
+      - "yusef-eagles-batch-devops"
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sensitive-information:
+    name: Scan for sensitive information
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Scan repository history for secrets
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_COMMENTS: "false"
+
+  build:
+    name: Build and test
+    runs-on: ubuntu-latest
+    needs: sensitive-information
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 25 and Maven
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+
+      - name: Compile main and test sources
+        run: mvn --batch-mode --no-transfer-progress clean test-compile
+
+      - name: Run tests
+        run: mvn --batch-mode --no-transfer-progress test
+
+      - name: Package application
+        run: mvn --batch-mode --no-transfer-progress package -DskipTests
+
+      - name: Upload WAR artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: webapp-war
+          path: webapp/target/webapp.war
+          if-no-files-found: error
